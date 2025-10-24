@@ -7,7 +7,7 @@
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="#">Home</a>
+                    <a class="nav-link active" aria-current="page" href="<?= base_url('/') ?>">Home</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="#">Programs</a>
@@ -16,8 +16,8 @@
                     <a class="nav-link" href="#">Events</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Contact</a>
-                </li>
+    <a class="nav-link" href="<?= base_url('login') ?>">Login</a>
+</li>
             </ul>
         </div>
     </div>
