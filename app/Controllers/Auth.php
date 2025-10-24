@@ -4,18 +4,18 @@ namespace App\Controllers;
 
 use App\Controllers\BaseController;
 use CodeIgniter\HTTP\ResponseInterface;
-use App\Models\UserModel; // Import UserModel
+use App\Models\UserModel;
 
 class Auth extends BaseController
 {
-    // A. Method untuk menampilkan halaman Login (GET: /login)
+    // Method untuk menampilkan halaman Login (GET: /login)
     public function login()
     {
         helper(['form']);
         
+        // Cek jika pengguna sudah login, langsung arahkan ke Dashboard
         if (session()->get('isLoggedIn')) {
-            // Jika sudah login, arahkan ke halaman utama
-            return redirect()->to(base_url('/'));
+            return redirect()->to(base_url('dashboard'));
         }
 
         $data = [
@@ -25,22 +25,21 @@ class Auth extends BaseController
         return view('auth/login', $data); 
     }
 
-    // B. Method untuk memproses form Login (POST: /authenticate)
+    // Method untuk memproses form Login (POST: /authenticate)
     public function attemptLogin()
     {
         $userModel = new UserModel();
 
-        // 1. Aturan Validasi Input: Menggunakan 'username' (sesuai name input di view)
+        // 1. Aturan Validasi Input
         $rules = [
-            // Identifikasi dapat berupa username, email, atau nomor HP
-            'username' => 'required', 
+            'username' => 'required', // Identifier (username/email)
             'password' => 'required',
         ];
 
         // Custom pesan kesalahan
         $messages = [
             'username' => [
-                'required' => 'Kolom Username/Email/Nomor Telepon harus diisi.',
+                'required' => 'Kolom Username atau Email harus diisi.',
             ],
             'password' => [
                 'required' => 'Kolom Password harus diisi.',
@@ -56,24 +55,25 @@ class Auth extends BaseController
         $identifier = $this->request->getPost('username'); // Nilai dari input 'username'
         $password = $this->request->getPost('password');
 
-        // 3. Cari Pengguna Berdasarkan Identifier (username/email/phone)
+        // 3. Cari Pengguna Berdasarkan Identifier
         $user = $userModel->findUserByIdentifier($identifier);
 
-        // 4. Verifikasi
+        // 4. Verifikasi Akun dan Password
         if (!$user) {
             // Pengguna tidak ditemukan
-            session()->setFlashdata('error', 'Kredensial tidak valid: Akun tidak ditemukan.');
+            session()->setFlashdata('error', 'Kredensial tidak valid. Akun tidak ditemukan.');
             return redirect()->back()->withInput();
         }
 
-        // Cek apakah password cocok (menggunakan password_verify karena kita menggunakan password_hash saat daftar)
+        // Verifikasi Password (HARUS menggunakan password_verify)
         if (!password_verify($password, $user['password'])) {
             // Password salah
-            session()->setFlashdata('error', 'Kredensial tidak valid: Password salah.');
+            session()->setFlashdata('error', 'Kredensial tidak valid. Password salah.');
             return redirect()->back()->withInput();
         }
         
-        // Cek status aktif (opsional)
+        // Cek status aktif (misal: 0 = belum aktif, 1 = aktif)
+        // Jika Anda menggunakan verifikasi email, ini penting.
         if ($user['is_active'] == 0) {
             session()->setFlashdata('error', 'Akun Anda belum diaktifkan. Silakan periksa email Anda.');
             return redirect()->back()->withInput();
@@ -89,17 +89,18 @@ class Auth extends BaseController
         
         session()->set($userSessionData); 
         session()->setFlashdata('success', 'Anda berhasil login! Selamat datang kembali.');
-        return redirect()->to(base_url('/dashboard')); // Arahkan ke dashboard
+        return redirect()->to(base_url('dashboard')); // Arahkan ke dashboard
     }
 
 
-    // C. Method untuk menampilkan halaman Registrasi (GET: /register)
+    // Method untuk menampilkan halaman Registrasi (GET: /register)
     public function register()
     {
         helper(['form']);
         
+        // Cek jika pengguna sudah login, langsung arahkan ke Dashboard
         if (session()->get('isLoggedIn')) {
-            return redirect()->to(base_url('/'));
+            return redirect()->to(base_url('dashboard'));
         }
 
         $data = [
@@ -109,7 +110,7 @@ class Auth extends BaseController
         return view('auth/register', $data);
     }
 
-    // D. Method untuk memproses form Registrasi (POST: /register)
+    // Method untuk memproses form Registrasi (POST: /register)
     public function attemptRegister()
     {
         $userModel = new UserModel();
@@ -137,31 +138,51 @@ class Auth extends BaseController
         $data = [
             'username' => $this->request->getPost('username'),
             'email' => $this->request->getPost('email'),
-            // Password HARUS di-hash sebelum disimpan ke database!
+            // Password WAJIB di-hash sebelum disimpan ke database!
             'password' => password_hash($this->request->getPost('password'), PASSWORD_BCRYPT), 
-            'is_active' => 1, // Atur ke 1 untuk langsung aktif (bisa diubah ke 0 untuk verifikasi email)
+            'is_active' => 1, // Set ke 1 untuk langsung aktif
         ];
 
         // 3. Simpan ke Database
-        try {
-            $userModel->insert($data);
+        if ($userModel->insert($data)) {
             session()->setFlashdata('success', 'Akun berhasil dibuat! Silakan login.');
-        } catch (\Exception $e) {
+        } else {
+             // Tangani error database jika insert gagal (meski validasi sudah lolos)
              session()->setFlashdata('error', 'Gagal menyimpan data. Silakan coba lagi.');
-             log_message('error', 'Gagal mendaftar: ' . $e->getMessage());
              return redirect()->back()->withInput();
         }
 
         return redirect()->to(base_url('login'));
     }
 
-    // E. Method untuk Logout
+    // Method untuk Logout (GET: /logout)
     public function logout()
     {
-        // Menghapus semua data session yang terkait dengan login
+        // Hapus semua data session terkait login
         session()->remove(['id', 'username', 'email', 'isLoggedIn']);
-        // session()->destroy(); // Biasanya tidak disarankan menggunakan destroy() untuk menghindari kehilangan flashdata
 
         return redirect()->to(base_url('login'))->with('success', 'Anda telah berhasil logout.');
+    }
+     public function index()
+    {
+        // Catatan: Pengecekan sesi manual di bawah ini sudah TIDAK DIPERLUKAN
+        // jika Anda sudah mengaktifkan Filter 'auth' di $filters di atas.
+        
+        /* // Pengecekan sesi manual: Jika pengguna belum login, arahkan ke halaman login
+        if (!session()->get('isLoggedIn')) {
+            session()->setFlashdata('error', 'Anda harus login untuk mengakses Dashboard.');
+            return redirect()->to(base_url('login'));
+        }
+        */
+
+        $data = [
+            'title' => 'Dashboard Pengguna',
+            // Data sesi diambil langsung dari session yang sudah di-set oleh Auth::attemptLogin
+            'username' => session()->get('username'),
+            'email' => session()->get('email')
+        ];
+
+        // Memuat view dashboard/index.php
+        return view('users/dashboard', $data);
     }
 }
