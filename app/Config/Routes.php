@@ -9,3 +9,5 @@ $routes->get('/', 'Home::index');
 
 $routes->get('login', 'Auth::login');
 $routes->get('register', 'Auth::register'); 
+$routes->post('register', 'Auth::attemptRegister');
+$routes->post('authenticate', 'AuthController::attemptLogin');
