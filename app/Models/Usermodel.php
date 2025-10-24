@@ -1,41 +1,48 @@
-<?php
-
-namespace App\Models;
+<?php namespace App\Models;
 
 use CodeIgniter\Model;
 
 class UserModel extends Model
 {
-    // Konfigurasi dasar Model
-    protected $table            = 'users';
-    protected $primaryKey       = 'id';
-    protected $useAutoIncrement = true;
-    protected $returnType       = 'array';
-    protected $useSoftDeletes   = false;
-    protected $protectFields    = true;
-    
-    // Field yang diizinkan untuk diisi
-    protected $allowedFields    = ['username', 'email', 'password', 'created_at'];
+    // Nama tabel di database
+    protected $table      = 'users';
+    // Nama primary key
+    protected $primaryKey = 'id';
 
-    // Timestamps
-    protected $useTimestamps    = true;
-    protected $dateFormat       = 'datetime';
-    protected $createdField     = 'created_at';
-    protected $updatedField     = 'updated_at';
-    protected $deletedField     = 'deleted_at';
+    // Izinkan field-field ini diisi
+    protected $allowedFields = ['username', 'full_name', 'phone_number', 'password', 'role']; // DITAMBAH: full_name
 
-    // Aturan Validasi (Opsional, tapi direkomendasikan untuk Model)
-    protected $validationRules    = [
-        'username'  => 'required|min_length[3]|max_length[30]|is_unique[users.username]',
-        'email'     => 'required|valid_email|is_unique[users.email]',
-        'password'  => 'required|min_length[8]',
+    // Gunakan fitur timestamp (created_at dan updated_at)
+    protected $useTimestamps = true;
+    protected $createdField  = 'created_at';
+    protected $updatedField  = 'updated_at'; // PERBAIKAN: Menghapus duplikasi 'protected'
+
+    // Aturan validasi dasar (bisa diperluas nanti)
+    protected $validationRules = [
+        'username'     => 'required|alpha_numeric_space|min_length[3]|max_length[30]|is_unique[users.username]',
+        'full_name'    => 'required|min_length[5]|max_length[100]', // DITAMBAH: Aturan untuk full_name
+        'phone_number' => 'required|numeric|min_length[10]|max_length[15]|is_unique[users.phone_number]',
+        'password'     => 'required|min_length[8]',
     ];
-    protected $validationMessages = [];
-    protected $skipValidation     = false;
-    protected $cleanValidationRules = true;
 
-    // Callbacks (Contoh: untuk hashing password otomatis sebelum disimpan)
-    protected $allowCallbacks = true;
-    // ... Anda bisa menambahkan beforeInsert/beforeUpdate callbacks di sini 
-    // untuk memastikan password selalu ter-hash sebelum disimpan.
+    // -------------------------------------------------------------------------
+    // HOOKS: Otomatis Hashing Password
+    // -------------------------------------------------------------------------
+
+    // Hook yang dipanggil sebelum data dimasukkan atau diperbarui
+    protected $beforeInsert = ['hashPassword'];
+    protected $beforeUpdate = ['hashPassword'];
+
+    /**
+     * Melakukan hashing pada password menggunakan BCRYPT.
+     * Dipanggil sebelum insert dan update.
+     */
+    protected function hashPassword(array $data)
+    {
+        if (isset($data['data']['password'])) {
+            $data['data']['password'] = password_hash($data['data']['password'], PASSWORD_BCRYPT);
+        }
+
+        return $data;
+     }
 }

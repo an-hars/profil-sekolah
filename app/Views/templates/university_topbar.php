@@ -16,8 +16,13 @@
                     <a class="nav-link" href="#">Events</a>
                 </li>
                 <li class="nav-item">
+<<<<<<< HEAD
     <a class="nav-link" href="<?= base_url('login') ?>">Login</a>
 </li>
+=======
+                    <a class="nav-link" href="#">Login</a>
+                </li>
+>>>>>>> 0e3a2868d6fb850a30dcbb413947ddf561e964c2
             </ul>
         </div>
     </div>
