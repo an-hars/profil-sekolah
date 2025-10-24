@@ -16,7 +16,7 @@
                     <a class="nav-link" href="#">Events</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Contact</a>
+                    <a class="nav-link" href="#">Login</a>
                 </li>
             </ul>
         </div>
