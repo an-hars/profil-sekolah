@@ -85,7 +85,7 @@
 
                     <!-- Link Teachers (Benar) -->
                     <li class="nav-item">
-                        <a href="<?= route_to('admin.teachers.index') ?>" 
+                        <a href="<?= base_url('/admin/teachers') ?>" 
                            class="nav-link <?= (current_url(true)->getSegment(2) == 'teachers') ? 'active' : 'text-white' ?>">
                             <i class="bi bi-person-badge-fill me-2"></i> Kelola Teachers
                         </a>
