@@ -16,7 +16,8 @@
                     <a class="nav-link" href="#">Events</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">ICB</a>
+                   <a href="<?= base_url('student/daily-input') ?>">ICB</a>
+
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="#">Biodata</a>

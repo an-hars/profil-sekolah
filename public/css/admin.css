@@ -1,0 +1,64 @@
+/* Mengatur layout utama menggunakan Flexbox */
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+    background-color: #f8f9fa; /* Warna latar belakang konten */
+}
+
+/* Sidebar (Navigasi Kiri) */
+.admin-sidebar {
+    width: 260px; /* Lebar sidebar */
+    position: sticky; /* Membuat sidebar "menempel" saat scroll */
+    top: 0;
+    height: 100vh; /* Tinggi penuh */
+    overflow-y: auto; /* Scroll jika menu panjang */
+    transition: width 0.3s ease;
+}
+
+/* Sidebar Navigasi */
+.admin-sidebar .nav-link {
+    border-radius: 0.375rem; /* rounded */
+    margin-bottom: 4px;
+    transition: background-color 0.2s;
+}
+.admin-sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+.admin-sidebar .nav-link.active {
+    background-color: #0d6efd; /* Warna biru Bootstrap */
+    font-weight: 500;
+}
+
+/* Pembungkus Konten (Kanan) */
+.admin-content-wrapper {
+    flex-grow: 1; /* Mengisi sisa ruang */
+    display: flex;
+    flex-direction: column; /* Mengatur topbar, main, footer secara vertikal */
+    min-width: 0; /* Mencegah overflow aneh di flexbox */
+}
+
+/* Topbar (Header Kanan) */
+.admin-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020; /* Di atas konten lain */
+}
+
+/* Konten Utama */
+.admin-main-content {
+    flex-grow: 1; /* Konten mengisi sisa ruang vertikal */
+}
+
+/* Footer */
+.admin-footer {
+    /* Footer akan otomatis di bawah */
+}
+
+/* Responsif (Sembunyikan sidebar di layar kecil) */
+@media (max-width: 767.98px) {
+    .admin-sidebar {
+        /* Nanti kita buat ini jadi offcanvas (menu tersembunyi) */
+        /* Untuk sekarang, kita sembunyikan saja */
+        display: none; 
+    }
+}

@@ -13,7 +13,7 @@
                     <a class="nav-link" href="#">Programs</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Events</a>
+                    <a href="<?= base_url('student/daily-input') ?>">ICB</a>
                 </li>
                 <li class="nav-item">
     <a class="nav-link" href="<?= base_url('login') ?>">Login</a>

@@ -74,7 +74,7 @@ class Auth extends BaseController
         
         // Cek status aktif (misal: 0 = belum aktif, 1 = aktif)
         // Jika Anda menggunakan verifikasi email, ini penting.
-        if ($user['is_active'] == 0) {
+        if (isset($user['is_active']) && $user['is_active'] == 0) {
             session()->setFlashdata('error', 'Akun Anda belum diaktifkan. Silakan periksa email Anda.');
             return redirect()->back()->withInput();
         }
@@ -85,6 +85,7 @@ class Auth extends BaseController
             'username' => $user['username'],
             'email' => $user['email'],
             'isLoggedIn' => true,
+            // Tambahkan data lain yang mungkin Anda butuhkan, seperti 'role'
         ];
         
         session()->set($userSessionData); 
@@ -140,7 +141,7 @@ class Auth extends BaseController
             'email' => $this->request->getPost('email'),
             // Password WAJIB di-hash sebelum disimpan ke database!
             'password' => password_hash($this->request->getPost('password'), PASSWORD_BCRYPT), 
-            'is_active' => 1, // Set ke 1 untuk langsung aktif
+            'is_active' => 1, // Set ke 1 untuk langsung aktif (bisa disesuaikan jika perlu verifikasi email)
         ];
 
         // 3. Simpan ke Database
@@ -162,27 +163,5 @@ class Auth extends BaseController
         session()->remove(['id', 'username', 'email', 'isLoggedIn']);
 
         return redirect()->to(base_url('login'))->with('success', 'Anda telah berhasil logout.');
-    }
-     public function index()
-    {
-        // Catatan: Pengecekan sesi manual di bawah ini sudah TIDAK DIPERLUKAN
-        // jika Anda sudah mengaktifkan Filter 'auth' di $filters di atas.
-        
-        /* // Pengecekan sesi manual: Jika pengguna belum login, arahkan ke halaman login
-        if (!session()->get('isLoggedIn')) {
-            session()->setFlashdata('error', 'Anda harus login untuk mengakses Dashboard.');
-            return redirect()->to(base_url('login'));
-        }
-        */
-
-        $data = [
-            'title' => 'Dashboard Pengguna',
-            // Data sesi diambil langsung dari session yang sudah di-set oleh Auth::attemptLogin
-            'username' => session()->get('username'),
-            'email' => session()->get('email')
-        ];
-
-        // Memuat view dashboard/index.php
-        return view('users/dashboard', $data);
     }
 }

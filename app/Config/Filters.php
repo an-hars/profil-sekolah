@@ -35,6 +35,9 @@ class Filters extends BaseFilters
         'pagecache'       => PageCache::class,
         'performance'     => PerformanceMetrics::class,
         'auth'            => \App\Filters\AuthFilter::class, // Alias 'auth' ditambahkan di sini
+        'isLoggedIn' => \App\Filters\AuthFilter::class,
+    'isAdmin'    => \App\Filters\AdminFilter::class,
+    'adminAuth' => \App\Filters\AdminAuthFilter::class,
     ];
 
     /**
