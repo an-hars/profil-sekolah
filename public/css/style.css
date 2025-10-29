@@ -7,6 +7,9 @@
     --secondary-color: #f8f9fa; /* Warna latar belakang terang */
     --bg-light: #f4f7fa;     /* Light Gray Background (Background body) */
     --text-dark: #212529;    /* Near Black Text */
+    --primary-color-rgb: 26, 74, 133; /* Hanya nilai RGB */
+    --primary-color: rgb(var(--primary-color-rgb)); /* Untuk penggunaan solid */
+    --accent-color: #3b82f6;
 }
 
 /* --- BASE STYLES --- */
@@ -77,6 +80,10 @@ body {
     color: white;
     text-align: center;
     text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6);
+    background-image: linear-gradient(
+        rgba(var(--primary-color-rgb), 0.8), /* Menggunakan nilai RGB dari variabel */
+        rgba(var(--primary-color-rgb), 0.8)
+    ), url("../images/santri.jfif");
 }
 
 .hero-section h1 {
@@ -162,4 +169,70 @@ body {
 
 .gallery-item:hover img {
     transform: scale(1.08); 
+}
+/* style.css (Tambahkan di bagian paling bawah atau di bagian GENERAL STYLES) */
+
+/* Efek Card Hover (untuk Event dan Teacher) */
+.card-hover-effect {
+    transition: transform 0.3s ease, box-shadow 0.4s ease;
+    border: none; /* Opsional: Hilangkan border default Bootstrap jika ada */
+}
+
+.card-hover-effect:hover {
+    transform: translateY(-5px); /* Angkat sedikit */
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15) !important; /* Bayangan lebih dramatis */
+    cursor: pointer;
+}
+
+/* Penyesuaian Image Card (misalnya pada Teacher) */
+.teacher-card .teacher-img {
+    height: 300px; /* Tinggi gambar guru yang konsisten */
+    object-fit: cover;
+}
+
+
+/* --- RESPONSIVE ADJUSTMENTS --- */
+
+/* Untuk layar yang lebih kecil dari 992px (md) */
+@media (max-width: 991.98px) {
+    .hero-section {
+        height: 350px; /* Kurangi tinggi Hero */
+    }
+    .hero-section h1 {
+        font-size: 2.5rem; /* Kurangi ukuran font */
+    }
+
+    .video-tour-content {
+        padding: 60px 20px; /* Kurangi padding Video Section */
+    }
+    
+    .play-button {
+        width: 70px; /* Ukuran tombol play lebih kecil */
+        height: 70px;
+        font-size: 1.8rem;
+    }
+    
+    /* Pastikan kolom card tetap berjarak */
+    .feature-card, .card {
+        margin-bottom: 20px;
+    }
+}
+
+/* Untuk layar yang lebih kecil dari 576px (sm) */
+@media (max-width: 575.98px) {
+    .hero-section h1 {
+        font-size: 2rem;
+    }
+    
+    /* Pada tampilan kecil, pastikan fitur card mengisi layar */
+    .feature-card {
+        padding: 20px 10px;
+    }
+}
+
+
+/* Multi-Card Carousel: Mengatur hanya satu card yang tampil di layar kecil */
+/* Kita perlu memastikan kolom carousel-item adalah 100% lebar */
+#eventCarousel .carousel-item {
+    width: 100%;
 }

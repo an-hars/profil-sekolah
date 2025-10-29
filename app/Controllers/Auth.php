@@ -12,17 +12,23 @@ class Auth extends BaseController
     public function login()
     {
         helper(['form']);
-        
+
         // Cek jika pengguna sudah login, langsung arahkan ke Dashboard
         if (session()->get('isLoggedIn')) {
-            return redirect()->to(base_url('dashboard'));
+            // Cek role untuk redirect yang benar
+            $role = session()->get('role');
+            if ($role === 'admin') {
+                return redirect()->to(base_url('admin/dashboard'));
+            } else {
+                return redirect()->to(base_url('dashboard'));
+            }
         }
 
         $data = [
             'title' => 'Halaman Login'
         ];
-        
-        return view('auth/login', $data); 
+
+        return view('auth/login', $data);
     }
 
     // Method untuk memproses form Login (POST: /authenticate)
@@ -56,7 +62,7 @@ class Auth extends BaseController
         $password = $this->request->getPost('password');
 
         // 3. Cari Pengguna Berdasarkan Identifier
-        $user = $userModel->findUserByIdentifier($identifier);
+        $user = $userModel->findUserByEmailOrUsername($identifier); // Menggunakan nama fungsi yang benar
 
         // 4. Verifikasi Akun dan Password
         if (!$user) {
@@ -66,31 +72,42 @@ class Auth extends BaseController
         }
 
         // Verifikasi Password (HARUS menggunakan password_verify)
-        if (!password_verify($password, $user['password'])) {
+        // === PERBAIKAN DI SINI ===
+        // Gunakan nama kolom password hash dari database Anda (kemungkinan 'password')
+        if (!password_verify($password, $user['password'])) { // Ganti 'password_hash' menjadi 'password' atau nama kolom Anda
+        // =========================
             // Password salah
             session()->setFlashdata('error', 'Kredensial tidak valid. Password salah.');
             return redirect()->back()->withInput();
         }
-        
+
         // Cek status aktif (misal: 0 = belum aktif, 1 = aktif)
-        // Jika Anda menggunakan verifikasi email, ini penting.
-        if (isset($user['is_active']) && $user['is_active'] == 0) {
-            session()->setFlashdata('error', 'Akun Anda belum diaktifkan. Silakan periksa email Anda.');
+        // PERBAIKAN: Gunakan kolom 'active' dari UserModel baru Anda (jika ada)
+        // Ganti 'is_active' dengan nama kolom status aktif Anda (misal 'active')
+        if (isset($user['is_active']) && $user['is_active'] == 0) { // Sesuaikan nama kolom 'is_active'
+            session()->setFlashdata('error', 'Akun Anda belum diaktifkan. Silakan hubungi admin.'); // Pesan disesuaikan
             return redirect()->back()->withInput();
         }
 
         // 5. Login Berhasil: Set Session Pengguna
         $userSessionData = [
-            'id' => $user['id'],
-            'username' => $user['username'],
-            'email' => $user['email'],
+            'id'         => $user['id'],
+            'username'   => $user['username'],
+            'email'      => $user['email'],
+            'role'       => $user['role'], // Tambahkan role ke session
             'isLoggedIn' => true,
-            // Tambahkan data lain yang mungkin Anda butuhkan, seperti 'role'
+            // Tambahkan data lain yang mungkin Anda butuhkan
         ];
-        
-        session()->set($userSessionData); 
+
+        session()->set($userSessionData);
         session()->setFlashdata('success', 'Anda berhasil login! Selamat datang kembali.');
-        return redirect()->to(base_url('dashboard')); // Arahkan ke dashboard
+
+        // Redirect berdasarkan role
+        if ($user['role'] === 'admin') {
+             return redirect()->to(base_url('admin/dashboard')); // Arahkan admin ke dashboard admin
+        } else {
+             return redirect()->to(base_url('dashboard')); // Arahkan user biasa ke dashboard biasa
+        }
     }
 
 
@@ -98,10 +115,16 @@ class Auth extends BaseController
     public function register()
     {
         helper(['form']);
-        
+
         // Cek jika pengguna sudah login, langsung arahkan ke Dashboard
         if (session()->get('isLoggedIn')) {
-            return redirect()->to(base_url('dashboard'));
+             // Cek role untuk redirect yang benar
+            $role = session()->get('role');
+            if ($role === 'admin') {
+                return redirect()->to(base_url('admin/dashboard'));
+            } else {
+                return redirect()->to(base_url('dashboard'));
+            }
         }
 
         $data = [
@@ -123,7 +146,7 @@ class Auth extends BaseController
             'password' => 'required|min_length[8]',
             'pass_confirm' => 'required|matches[password]',
         ];
-        
+
         // Custom pesan kesalahan registrasi
         $messages = [
             'username' => ['is_unique' => 'Username sudah terdaftar.'],
@@ -134,22 +157,24 @@ class Auth extends BaseController
         if (! $this->validate($rules, $messages)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
-        
+
         // 2. Data Registrasi
+        // Biarkan Model yang melakukan hash password via callback
         $data = [
             'username' => $this->request->getPost('username'),
-            'email' => $this->request->getPost('email'),
-            // Password WAJIB di-hash sebelum disimpan ke database!
-            'password' => password_hash($this->request->getPost('password'), PASSWORD_BCRYPT), 
-            'is_active' => 1, // Set ke 1 untuk langsung aktif (bisa disesuaikan jika perlu verifikasi email)
+            'email'    => $this->request->getPost('email'),
+            'password' => $this->request->getPost('password'), // Kirim password mentah
+            'role'     => 'user', // Default role untuk registrasi user biasa
+            'is_active'=> 1, // Set ke 1 untuk langsung aktif (Ganti 'is_active' jika nama kolom beda)
         ];
 
-        // 3. Simpan ke Database
-        if ($userModel->insert($data)) {
+        // 3. Simpan ke Database via Model (gunakan save() agar callback hash terpanggil)
+        if ($userModel->save($data)) {
             session()->setFlashdata('success', 'Akun berhasil dibuat! Silakan login.');
         } else {
-             // Tangani error database jika insert gagal (meski validasi sudah lolos)
+             // Tangani error database jika insert gagal
              session()->setFlashdata('error', 'Gagal menyimpan data. Silakan coba lagi.');
+             // Tambahkan logging error jika perlu: log_message('error', print_r($userModel->errors(), true));
              return redirect()->back()->withInput();
         }
 
@@ -160,8 +185,12 @@ class Auth extends BaseController
     public function logout()
     {
         // Hapus semua data session terkait login
-        session()->remove(['id', 'username', 'email', 'isLoggedIn']);
+        session()->remove(['id', 'username', 'email', 'role', 'isLoggedIn']); // Hapus role juga
+
+        // Opsi: Hancurkan seluruh session (jika tidak ada data lain yg perlu disimpan)
+        // session()->destroy();
 
         return redirect()->to(base_url('login'))->with('success', 'Anda telah berhasil logout.');
     }
 }
+

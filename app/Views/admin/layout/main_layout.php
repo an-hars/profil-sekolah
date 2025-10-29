@@ -25,7 +25,7 @@
     <div class="container-fluid">
         
         <!-- Judul/Brand -->
-        <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3 fs-6 text-white" href="<?= route_to('admin.dashboard') ?>">
+        <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3 fs-6 text-white" href="<?= base_url('admin/dashboard') // Menggunakan base_url ?>">
             <i class="bi bi-shield-lock-fill me-2"></i>
             Admin Panel
         </a>
@@ -46,7 +46,7 @@
                     <li><a class="dropdown-item" href="#"><i class="bi bi-person-fill me-2"></i> Profil</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
-                        <a class="dropdown-item text-danger" href="<?= route_to('admin.logout') // Pastikan rute ini ada ?>">
+                        <a class="dropdown-item text-danger" href="<?= base_url('admin/logout') // Menggunakan base_url, pastikan rute ini ada ?>">
                             <i class="bi bi-box-arrow-right me-2"></i> Logout
                         </a>
                     </li>
@@ -65,8 +65,8 @@
                 
                 <ul class="nav nav-pills flex-column">
                     <li class="nav-item">
-                        <a href="<?= route_to('admin.dashboard') ?>" 
-                           class="nav-link <?= (current_url(true)->getSegment(2) == 'dashboard' || current_url(true)->getSegment(2) == '') ? 'active' : 'text-white' ?>">
+                        <a href="<?= base_url('admin/dashboard') // Menggunakan base_url ?>"
+                           class="nav-link <?= (strpos(current_url(), '/admin/dashboard') !== false || current_url() == base_url('admin')) ? 'active' : 'text-white' ?>">
                             <i class="bi bi-grid-fill me-2"></i> Dashboard
                         </a>
                     </li>
@@ -75,34 +75,34 @@
                         <span class="nav-link text-muted text-uppercase small fw-bold">Konten Website</span>
                     </li>
                     
-                    <!-- Link Events (Benar) -->
+                    <!-- Link Events -->
                     <li class="nav-item">
-                        <a href="<?= route_to('admin.events.index') ?>" 
-                           class="nav-link <?= (current_url(true)->getSegment(2) == 'events') ? 'active' : 'text-white' ?>">
+                        <a href="<?= base_url('admin/events') // Menggunakan base_url ?>"
+                           class="nav-link <?= (strpos(current_url(), '/admin/events') !== false) ? 'active' : 'text-white' ?>">
                             <i class="bi bi-calendar-event-fill me-2"></i> Kelola Events
                         </a>
                     </li>
 
-                    <!-- Link Teachers (Benar) -->
+                    <!-- Link Teachers -->
                     <li class="nav-item">
-                        <a href="<?= base_url('/admin/teachers') ?>" 
-                           class="nav-link <?= (current_url(true)->getSegment(2) == 'teachers') ? 'active' : 'text-white' ?>">
+                        <a href="<?= base_url('admin/teachers') // Menggunakan base_url ?>"
+                           class="nav-link <?= (strpos(current_url(), '/admin/teachers') !== false) ? 'active' : 'text-white' ?>">
                             <i class="bi bi-person-badge-fill me-2"></i> Kelola Teachers
                         </a>
                     </li>
 
-                    <!-- Link Projects (Benar) -->
+                    <!-- Link Projects -->
                     <li class="nav-item">
-                        <a href="<?= route_to('admin.projects.index') // Asumsi nama rute ?>" 
-                           class="nav-link <?= (current_url(true)->getSegment(2) == 'projects') ? 'active' : 'text-white' ?>">
+                        <a href="<?= base_url('admin/projects') // Menggunakan base_url ?>"
+                           class="nav-link <?= (strpos(current_url(), '/admin/projects') !== false) ? 'active' : 'text-white' ?>">
                             <i class="bi bi-lightbulb-fill me-2"></i> Kelola Projects
                         </a>
                     </li>
                     
-                    <!-- Link Faculties (Benar) -->
+                    <!-- Link Faculties -->
                     <li class="nav-item">
-                        <a href="<?= route_to('admin.faculties.index') // Asumsi nama rute ?>" 
-                           class="nav-link <?= (current_url(true)->getSegment(2) == 'faculties') ? 'active' : 'text-white' ?>">
+                        <a href="<?= base_url('admin/faculties') // Menggunakan base_url ?>"
+                           class="nav-link <?= (strpos(current_url(), '/admin/faculties') !== false) ? 'active' : 'text-white' ?>">
                             <i class="bi bi-building-fill me-2"></i> Kelola Faculties
                         </a>
                     </li>
@@ -111,17 +111,17 @@
                         <span class="nav-link text-muted text-uppercase small fw-bold">Lainnya</span>
                     </li>
 
-                    <!-- Link User (Benar) -->
+                    <!-- Link User -->
                     <li class="nav-item">
-                        <a href="#" 
-                           class="nav-link <?= (current_url(true)->getSegment(2) == 'users') ? 'active' : 'text-white' ?>">
+                        <a href="<?= base_url('admin/users') // Menggunakan base_url ?>"
+                           class="nav-link <?= (strpos(current_url(), '/admin/users') !== false) ? 'active' : 'text-white' ?>">
                             <i class="bi bi-people-fill me-2"></i> Kelola User
                         </a>
                     </li>
 
-                    <!-- Link Grafik (Benar) -->
+                    <!-- Link Grafik -->
                     <li class="nav-item">
-                        <a href="#" class="nav-link text-white">
+                        <a href="<?= base_url('admin/grafik') // Menggunakan base_url ?>" class="nav-link text-white">
                             <i class="bi bi-graph-up-arrow me-2"></i> Grafik ICB
                         </a>
                     </li>

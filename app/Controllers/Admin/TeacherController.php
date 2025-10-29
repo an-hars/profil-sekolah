@@ -1,9 +1,7 @@
-<?php
-
-namespace App\Controllers\Admin;
+<?php namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
-use App\Models\TeacherModel; // Pastikan Model-nya ada
+use App\Models\TeacherModel; // Pastikan Model di-import
 
 class TeacherController extends BaseController
 {
@@ -12,14 +10,15 @@ class TeacherController extends BaseController
      */
     public function index()
     {
+        // Inisialisasi Model
         $teacherModel = new TeacherModel();
         
         $data = [
+            // Memanggil query builder dari instance Model
             'teachers' => $teacherModel->orderBy('name', 'ASC')->findAll(),
             'title' => 'Kelola Teachers' // Judul halaman
         ];
 
-        // Gunakan nama view yang Anda inginkan, misal 'daftar_teachers'
         return view('admin/teachers/index', $data);
     }
 
@@ -44,14 +43,14 @@ class TeacherController extends BaseController
         
         // 1. Aturan Validasi (Termasuk untuk upload gambar)
         $rules = [
-            'name'       => 'required|min_length[3]',
-            'position'   => 'required',
-            'bio'        => 'permit_empty',
+            'name'      => 'required|min_length[3]',
+            'position'  => 'required',
+            'bio'       => 'permit_empty',
+            // Pastikan Anda memvalidasi jenis file gambar yang diizinkan
             'image_file' => 'uploaded[image_file]|max_size[image_file,2048]|is_image[image_file,mime_in[image/jpg,image/jpeg,image/png,image/webp]]'
         ];
 
         if (!$this->validate($rules)) {
-            // Jika validasi gagal, kembalikan ke form dengan error
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
@@ -61,7 +60,7 @@ class TeacherController extends BaseController
         // Pastikan folder 'public/uploads/teachers' ADA
         $uploadPath = FCPATH . 'uploads/teachers/';
         if (!is_dir($uploadPath)) {
-            // Coba buat folder jika belum ada
+             // Coba buat folder jika belum ada
             if (!mkdir($uploadPath, 0777, true)) {
                  // Jika gagal buat folder, beri pesan error
                 return redirect()->back()->withInput()->with('error', 'Gagal membuat direktori upload. Pastikan folder public/uploads/teachers dapat ditulisi.');
@@ -79,7 +78,7 @@ class TeacherController extends BaseController
             'image_url' => 'uploads/teachers/' . $newName // Simpan path relatif ke DB
         ];
 
-        // 4. Simpan ke Database
+        // 4. Simpan ke Database (Model secara otomatis menangani $allowedFields)
         $teacherModel->save($data);
 
         // 5. Redirect ke halaman edit (untuk alur kerja yang lebih baik)
@@ -149,7 +148,7 @@ class TeacherController extends BaseController
             // Hapus gambar lama
             $oldImagePath = FCPATH . $oldTeacher['image_url'];
             if (file_exists($oldImagePath) && is_file($oldImagePath)) {
-                unlink($oldImagePath);
+                @unlink($oldImagePath); // Gunakan @ untuk menekan error jika gagal hapus
             }
             
             // Simpan gambar baru
@@ -180,7 +179,7 @@ class TeacherController extends BaseController
             // Hapus gambar terkait
             $imagePath = FCPATH . $teacher['image_url'];
             if (file_exists($imagePath) && is_file($imagePath)) {
-                unlink($imagePath);
+                @unlink($imagePath);
             }
 
             // Hapus data dari database
@@ -194,4 +193,3 @@ class TeacherController extends BaseController
                          ->with('error', 'Guru tidak ditemukan.');
     }
 }
-

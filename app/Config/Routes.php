@@ -10,7 +10,7 @@ $routes->setDefaultController('Home');
 $routes->setDefaultMethod('index');
 $routes->setTranslateURIDashes(false);
 $routes->set404Override();
-$routes->setAutoRoute(false); 
+$routes->setAutoRoute(false); // Tetap false, ini bagus
 
 /*
  * --------------------------------------------------------------------
@@ -23,86 +23,74 @@ $routes->get('/', 'Home::index');
 $routes->get('login', 'Auth::login');
 $routes->post('authenticate', 'Auth::attemptLogin');
 $routes->get('logout', 'Auth::logout');
-$routes->get('register', 'Auth::register'); 
+$routes->get('register', 'Auth::register');
 $routes->post('register', 'Auth::attemptRegister');
 
-
 // --- RUTE USER (STUDENT) TERLINDUNGI ---
-// PERUBAHAN DI SINI:
-// Kita hapus group('/') yang terlalu luas
-// dan terapkan filter langsung ke rute yang perlu dilindungi.
+$routes->get('dashboard', 'Dashboard::index', ['filter' => 'isLoggedIn']);
 
-// Terapkan filter 'isLoggedIn' hanya ke dashboard user
-$routes->get('dashboard', 'Dashboard::index', ['filter' => 'isLoggedIn']); 
-    
-// Terapkan filter 'isLoggedIn' hanya ke grup 'student'
 $routes->group('student', ['filter' => 'isLoggedIn'], function($routes){
-    $routes->get('daily-input', 'Student\DailyInput::index'); 
+    $routes->get('daily-input', 'Student\DailyInput::index');
     $routes->post('daily-input/submit', 'Student\DailyInput::submit');
 });
-// --- AKHIR PERUBAHAN ---
-
 
 // ==============================================================
-// === GRUP ADMIN ===
+// === GRUP ADMIN UTAMA (DIGABUNGKAN & DIPERBAIKI) ===
 // ==============================================================
 
-// --- 1. RUTE AUTH ADMIN (PUBLIK) ---
-// Rute untuk login, logout, dan register admin harus ada DI ATAS
-// grup yang dilindungi filter, agar tidak ter-redirect.
+// --- 1. RUTE AUTH ADMIN (DI LUAR FILTER) ---
+// Rute login, logout, register admin TIDAK boleh pakai filter isLoggedIn/isAdmin
 $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], function ($routes) {
-    
-    // Halaman Login
     $routes->get('login', 'AuthController::login', ['as' => 'admin.login']);
     $routes->post('login', 'AuthController::attemptLogin');
     $routes->get('logout', 'AuthController::logout', ['as' => 'admin.logout']);
-
-    // Halaman Register (jika admin bisa register)
-    $routes->get('register', 'AuthController::register', ['as' => 'admin.register']);
-    $routes->post('register', 'AuthController::attemptRegister');
+    $routes->get('register', 'AuthController::register', ['as' => 'admin.register']); // Jika perlu
+    $routes->post('register', 'AuthController::attemptRegister'); // Jika perlu
 });
 
 
-// --- 2. RUTE ADMIN TERLINDUNGI (WAJIB LOGIN & ADMIN) ---
-// Semua rute di dalam grup ini akan diwajibkan melewati filter
+// --- 2. SEMUA RUTE ADMIN LAINNYA (WAJIB LOGIN & ADMIN) ---
+// Filter 'isLoggedIn' dan 'isAdmin' diterapkan di SINI untuk seluruh grup
 $routes->group('admin', [
     'namespace' => 'App\Controllers\Admin',
-    'filter' => ['isLoggedIn', 'isAdmin'] // Filter diterapkan di sini
-], function ($routes) {
-    
-    // Halaman Dashboard
+    'filter'    => ['isLoggedIn', 'isAdmin'] // Pastikan filter ini ada dan benar
+], static function ($routes) {
+
+    // Dashboard Admin
     $routes->get('/', 'DashboardController::index', ['as' => 'admin.dashboard']);
-    $routes->get('dashboard', 'DashboardController::index'); 
+    $routes->get('dashboard', 'DashboardController::index'); // Alias
 
-    // Report
-    $routes->get('report/monthly', 'Admin\Report::monthlyReport');
+    // Report (Contoh)
+    // $routes->get('report/monthly', 'ReportController::monthlyReport'); // Nama controller disesuaikan
 
-    // --- Rute Events ---
+    // --- Rute Events (Manual) ---
     $routes->get('events', 'EventController::index', ['as' => 'admin.events.index']);
     $routes->get('events/new', 'EventController::new', ['as' => 'admin.events.new']);
     $routes->post('events/create', 'EventController::create', ['as' => 'admin.events.create']);
     $routes->get('events/edit/(:num)', 'EventController::edit/$1', ['as' => 'admin.events.edit']);
     $routes->put('events/update/(:num)', 'EventController::update/$1', ['as' => 'admin.events.update']);
-    // --- PERBAIKAN DI SINI ---
-    // Menghapus huruf 'S' yang salah ketik setelah 'as'
+    $routes->post('events/update/(:num)', 'EventController::update/$1'); // Fallback
     $routes->delete('events/delete/(:num)', 'EventController::delete/$1', ['as' => 'admin.events.delete']);
 
-    // --- Rute Teachers ---
-    // (GET) Tampilkan daftar
-    $routes->get('teachers', 'TeacherController::index', ['as' => 'admin.teachers.index']);
+    // --- Rute Teachers (Resource) ---
+    $routes->resource('teachers', [
+        'controller' => 'TeacherController',
+        'as' => 'admin.teachers'
+    ]);
+
+    // --- Rute Projects (Resource) ---
+     // --- Rute Projects (DEFINISI MANUAL) ---
+    // (GET) Tampilkan daftar semua proyek
+    $routes->get('projects', 'ProjectController::index', ['as' => 'admin.projects.index']);
     // (GET) Tampilkan form tambah baru
-    $routes->get('teachers/new', 'TeacherController::new', ['as' => 'admin.teachers.new']);
+    $routes->get('projects/new', 'ProjectController::new', ['as' => 'admin.projects.new']);
     // (POST) Simpan data baru
-    $routes->post('teachers', 'TeacherController::create', ['as' => 'admin.teachers.create']);
+    $routes->post('projects', 'ProjectController::create', ['as' => 'admin.projects.create']); // POST ke /projects (tanpa /new atau /create)
     // (GET) Tampilkan form edit
-    $routes->get('teachers/edit/(:num)', 'TeacherController::edit/$1', ['as' => 'admin.teachers.edit']);
+    $routes->get('projects/edit/(:num)', 'ProjectController::edit/$1', ['as' => 'admin.projects.edit']);
     // (PUT/POST) Update data
-    $routes->put('teachers/update/(:num)', 'TeacherController::update/$1', ['as' => 'admin.teachers.update']);
-    $routes->post('teachers/update/(:num)', 'TeacherController::update/$1'); // Fallback
+    $routes->put('projects/update/(:num)', 'ProjectController::update/$1', ['as' => 'admin.projects.update']);
+    $routes->post('projects/update/(:num)', 'ProjectController::update/$1'); // Fallback jika browser/form tidak support PUT
     // (DELETE) Hapus data
-    $routes->delete('teachers/delete/(:num)', 'TeacherController::delete/$1', ['as' => 'admin.teachers.delete']);
-
-    // (Tambahkan rute untuk Projects dan Faculties di sini nanti)
-
+    $routes->delete('projects/delete/(:num)', 'ProjectController::delete/$1', ['as' => 'admin.projects.delete']);
 });
-
