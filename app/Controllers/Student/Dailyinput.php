@@ -2,20 +2,24 @@
 
 use App\Controllers\BaseController;
 use App\Models\DailyScoreModel;
+// Kita butuh UserModel DAN StudentModel
 use App\Models\UserModel;
+use App\Models\StudentModel; 
 use CodeIgniter\I18n\Time;
 
 class Dailyinput extends BaseController
 {
     protected $scoreModel;
     protected $userModel;
+    protected $studentModel; 
     protected $activityMap;
 
     public function __construct()
     {
         $this->scoreModel = new DailyScoreModel();
         $this->userModel = new UserModel();
-        
+        $this->studentModel = new StudentModel(); 
+
         // Definisi semua kegiatan dan nilai maksimumnya
         $this->activityMap = [
             'sholat_subuh' => 10, 'sholat_magrib' => 5, 'sholat_dzuhur' => 5, 
@@ -25,58 +29,71 @@ class Dailyinput extends BaseController
             'doa_tidur_bangun' => 10,
         ];
     }
-    
+
     /**
-     * Mengambil ID Pengguna dari sesi atau hardcode.
+     * Mengambil ID Pengguna dari sesi.
      */
     private function getUserIdFromSession()
     {
-        $userId = session()->get('user_id') ?? 1; // Default ke ID 1 untuk testing
+        $userId = session()->get('user_id'); 
         return $userId;
     }
 
     public function index()
     {
         $userId = $this->getUserIdFromSession(); 
-        $user = $this->userModel->find($userId); 
+        $studentId = null; // Default null
+        $studentName = 'Data Siswa Belum Ada'; // Default name
+
+        // Coba cari data siswa
+        $student = $this->studentModel->where('user_id', $userId)->first(); 
         
-        if (!$user) {
-             $user = ['name' => 'Budi Santoso (Dummy)'];
-        }
+        if ($student) {
+            $studentId = $student['id'];
+            $studentName = $student['full_name'] ?? 'Nama Siswa Error';
+        } 
 
-        // 1. Tentukan Tanggal Aktivitas (Default: Kemarin)
-        $activityDateStr = $this->request->getGet('date') ?? date('Y-m-d', strtotime('-1 day'));
-        $activityDate = Time::parse($activityDateStr); 
-
-        // 2. Tentukan Jendela Input (WITA)
+        // 1. Tentukan Tanggal Aktivitas (Default: HARI INI)
+        // --- PERUBAHAN DEFAULT TANGGAL ---
+        $activityDateStr = $this->request->getGet('date') ?? date('Y-m-d'); // Default ke hari ini
+        // --- AKHIR PERUBAHAN ---
+        
+        // 2. Tentukan Jendela Input (WITA) untuk HARI AKTIVITAS (H)
         $currentTime = Time::now('Asia/Makassar'); 
-        
-        // Jendela mulai: Pukul 20:00 pada hari aktivitas
-        $inputWindowStart = Time::parse($activityDateStr . ' 08:00:00', 'Asia/Makassar'); 
-        
-        // Jendela berakhir: Pukul 08:00 pada hari berikutnya
-        $activityDatePlusOne = date('Y-m-d', strtotime($activityDateStr . ' +1 day'));
-        $inputWindowEnd = Time::parse($activityDatePlusOne . ' 20:00:00', 'Asia/Makassar');
+        $inputDayStr = $activityDateStr; // Hari input = Hari aktivitas
 
-        // Input diizinkan jika waktu saat ini berada di antara start dan end,
-        // DAN tanggal yang dipilih BUKAN hari ini
-        $isInputAllowed = $currentTime->isAfter($inputWindowStart) && 
-                          $currentTime->isBefore($inputWindowEnd) &&
-                          $activityDate->toDateString() !== date('Y-m-d'); // Tidak bisa input untuk hari ini
-
-        // 3. Ambil Skor yang Sudah Ada
-        $existingScores = $this->scoreModel
-                            ->where('user_id', $userId)
-                            ->where('date', $activityDateStr)
-                            ->findAll();
+        // Jendela mulai: Pukul 04:00 WITA pada HARI H
+        $inputWindowStart = Time::parse($inputDayStr . ' 04:00:00', 'Asia/Makassar'); 
         
+        // Jendela berakhir: Pukul 20:00 WITA pada HARI H
+        $inputWindowEnd = Time::parse($inputDayStr . ' 20:00:00', 'Asia/Makassar'); 
+
+        // Input diizinkan jika waktu saat ini berada DI DALAM jendela HARI H
+        $isInputAllowed = $currentTime->isAfter($inputWindowStart) && $currentTime->isBefore($inputWindowEnd);
+        
+        // 3. Ambil Skor yang Sudah Ada (Hanya jika studentId ada)
+        $existingScores = []; // Default array kosong
+        if ($studentId !== null) { 
+            $scoresData = $this->scoreModel
+                ->where('student_id', $studentId) 
+                ->where('activity_date', $activityDateStr) 
+                ->findAll();
+            if ($scoresData) { // Cek jika $scoresData tidak kosong
+                 $existingScores = array_column($scoresData, 'score', 'activity_code');
+            }
+        }
+        
+        // Nonaktifkan input jika siswa belum ada ATAU di luar jendela waktu
+        $finalInputAllowed = ($studentId !== null) && $isInputAllowed; 
+
         $data = [
-            'isInputAllowed' => $isInputAllowed,
+            'isInputAllowed' => $finalInputAllowed, 
             'activityMap' => $this->activityMap,
-            'existingScores' => array_column($existingScores, 'score', 'activity_code'),
-            'studentName' => $user['name'] ?? 'Pengguna Tidak Dikenal', 
+            'existingScores' => $existingScores,
+            'studentName' => $studentName, 
             'activityDate' => $activityDateStr,
-            'deadlineText' => '20:00 WITA hari aktivitas hingga 08:00 WITA hari berikutnya',
+            'deadlineText' => 'Pukul 04:00 s/d 20:00 WITA pada Hari Aktivitas (' . date('d M Y', strtotime($inputDayStr)) . ')',
+            'studentExists' => ($studentId !== null) 
         ];
 
         return view('users/daily_input_form', $data);
@@ -85,6 +102,13 @@ class Dailyinput extends BaseController
     public function submit()
     {
         $userId = $this->getUserIdFromSession(); 
+
+        // Cari student_id lagi saat submit (PENTING untuk keamanan)
+        $student = $this->studentModel->where('user_id', $userId)->first();
+        if (!$student) {
+            return redirect()->back()->with('error', 'Data siswa tidak ditemukan. Tidak dapat menyimpan skor.');
+        }
+        $studentId = $student['id']; 
         
         // Ambil Tanggal Aktivitas dari input tersembunyi
         $activityDateStr = $this->request->getPost('activity_date'); 
@@ -92,51 +116,68 @@ class Dailyinput extends BaseController
             return redirect()->back()->with('error', 'Tanggal aktivitas tidak valid.');
         }
 
-        // Pengecekan Deadline Backend (Disesuaikan dengan logika 20:00 WITA hingga 08:00 WITA)
+        // Pengecekan Deadline Backend (04:00 - 20:00 WITA HARI H)
         $currentTime = Time::now('Asia/Makassar'); 
-        
-        // Jendela mulai: Pukul 20:00 pada hari aktivitas
-        $inputWindowStart = Time::parse($activityDateStr . ' 20:00:00', 'Asia/Makassar'); 
-        
-        // Jendela berakhir: Pukul 08:00 pada hari berikutnya
-        $activityDatePlusOne = date('Y-m-d', strtotime($activityDateStr . ' +1 day'));
-        $inputWindowEnd = Time::parse($activityDatePlusOne . ' 08:00:00', 'Asia/Makassar');
+        $inputDayStr = $activityDateStr; // Hari input = Hari aktivitas
 
-        if (!$currentTime->isAfter($inputWindowStart) || !$currentTime->isBefore($inputWindowEnd)) {
-             // Pesan error diperbarui agar sesuai dengan logika 20:00 - 08:00
-             return redirect()->back()->with('error', 'Input gagal. Anda hanya dapat menginput aktivitas ' . date('d F Y', strtotime($activityDateStr)) . ' antara 20:00 WITA hingga 08:00 WITA hari berikutnya.');
+        // Jendela mulai: Pukul 04:00 WITA pada HARI H
+        $inputWindowStart = Time::parse($inputDayStr . ' 04:00:00', 'Asia/Makassar'); 
+        
+        // Jendela berakhir: Pukul 20:00 WITA pada HARI H
+        $inputWindowEnd = Time::parse($inputDayStr . ' 20:00:00', 'Asia/Makassar'); 
+
+        // Pengecekan: Apakah waktu SEKARANG berada DI LUAR jendela HARI H?
+        if ($currentTime->isBefore($inputWindowStart) || $currentTime->isAfter($inputWindowEnd)) {
+             return redirect()->back()->with('error', 'Input gagal. Anda hanya dapat menginput aktivitas ' . date('d F Y', strtotime($activityDateStr)) . ' pada hari yang sama antara pukul 04:00 hingga 20:00 WITA.');
         }
 
         $post = $this->request->getPost();
+        $insertedOrUpdated = false; // Flag untuk melacak apakah ada perubahan
 
         foreach ($this->activityMap as $code => $maxScore) {
-            // Ambil skor, pastikan nilainya adalah integer dan dalam batas 0 hingga maxScore
-            $score = (int) ($post[$code] ?? 0); 
-            $score = max(0, min($maxScore, $score)); // Memastikan skor dalam rentang [0, maxScore]
+            if (!isset($post[$code])) continue; // Lewati jika input tidak ada
+
+            $score = (int) ($post[$code]); 
+            $score = max(0, min($maxScore, $score)); 
 
             $data = [
-                'user_id' => $userId,
-                'date' => $activityDateStr,
+                'student_id' => $studentId, 
+                'activity_date' => $activityDateStr, 
                 'activity_code' => $code,
                 'score' => $score,
-                'max_score' => $maxScore,
             ];
             
-            // Cek data yang sudah ada sebelum insert/update
             $existing = $this->scoreModel
-                            ->where(['user_id' => $userId, 'date' => $activityDateStr, 'activity_code' => $code])
-                            ->first();
+                ->where([
+                    'student_id' => $studentId, 
+                    'activity_date' => $activityDateStr, 
+                    'activity_code' => $code
+                ])
+                ->first();
 
-            if ($existing) {
-                // Update skor jika sudah ada
-                $this->scoreModel->update($existing['id'], ['score' => $score]);
-            } else {
-                // Insert data baru jika belum ada
-                $this->scoreModel->insert($data);
+            try {
+                if ($existing) {
+                    // Update hanya jika skor berbeda
+                    if ($existing['score'] != $score) {
+                        $this->scoreModel->update($existing['id'], ['score' => $score]);
+                        $insertedOrUpdated = true;
+                    }
+                } else {
+                     // Selalu insert jika belum ada
+                    $this->scoreModel->insert($data);
+                    $insertedOrUpdated = true;
+                }
+            } catch (\Exception $e) {
+                log_message('error', '[ICB Submit] Error saving score for student ' . $studentId . ', date ' . $activityDateStr . ', code ' . $code . ': ' . $e->getMessage());
+                // Tetap lanjutkan loop, jangan gagalkan semua karena satu error
             }
         }
 
-        // REDIRECT URL DIPERBARUI KE 'daily-input' (dengan dash)
-        return redirect()->to(base_url('student/daily-input?date=' . $activityDateStr))->with('success', 'Input karakter harian untuk tanggal ' . date('d F Y', strtotime($activityDateStr)) . ' berhasil disimpan!');
+        $message = $insertedOrUpdated 
+            ? 'Input karakter harian untuk tanggal ' . date('d F Y', strtotime($activityDateStr)) . ' berhasil disimpan/diperbarui!'
+            : 'Tidak ada perubahan skor yang disimpan untuk tanggal ' . date('d F Y', strtotime($activityDateStr)) . '.';
+
+        return redirect()->to(base_url('student/daily-input?date=' . $activityDateStr))->with('success', $message);
     }
 }
+

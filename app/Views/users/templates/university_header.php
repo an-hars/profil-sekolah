@@ -91,7 +91,8 @@
         
         <a class="navbar-brand" href="<?= base_url('/') ?>">
           
-            <img src="images/tk-logo.png" alt="Logo TK" style="height: 60px; width: auto;">
+            <!-- UBAH MENJADI SEPERTI INI (BENAR) -->
+<img src="<?= base_url('images/tk-logo.png') ?>" alt="Logo " style="height: 60px; width: auto;">
         </a>
       
 
@@ -110,12 +111,13 @@
                     <a class="nav-link" href="#">Events</a>
                 </li>
                 <li class="nav-item">
-                   <a href="<?= base_url('student/daily-input') ?>">ICB</a>
-
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Biodata</a>
-                </li>
+    <!-- PERBAIKAN: Tambahkan class="nav-link" -->
+    <a class="nav-link" href="<?= base_url('student/daily-input') ?>">ICB</a>
+</li>
+               <li class="nav-item">
+        <!-- PERBAIKI HREF DI SINI -->
+        <a class="nav-link" href="<?= base_url('student/biodata') ?>">Biodata</a> 
+    </li>
                 <li class="nav-item">
     <a class="nav-link" href="<?= base_url('login') ?>">Logout</a>
 </li>
