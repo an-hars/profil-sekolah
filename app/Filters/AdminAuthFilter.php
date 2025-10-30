@@ -10,7 +10,7 @@ class AdminAuthFilter implements FilterInterface
 {
     public function before(RequestInterface $request, $arguments = null)
     {
-        // Cek apakah session 'isAdminLoggedIn' ada dan bernilai true
+        
         if (! session()->get('isAdminLoggedIn')) {
             // Jika belum login, lempar ke halaman login admin
             return redirect()->to(route_to('admin.login'))
