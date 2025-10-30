@@ -1,9 +1,6 @@
-<?php 
-// Asumsi: File ini di-extend oleh layout admin Anda
-// Jika tidak punya, Anda bisa tambahkan extend layout default di sini
-// <?= $this->extend('layouts/default_layout') ?>
-// <?= $this->section('content') ?>
-?>
+<?= $this->extend('admin/layout/main_layout') ?>
+
+<?= $this->section('content') ?>
 
 <div class="container py-5">
     
@@ -98,7 +95,4 @@
 
 </div>
 
-<?php 
-// Jika Anda pakai extend layout, tutup section-nya
-// <?= $this->endSection() ?> 
-?>
+<?= $this->endSection() ?>

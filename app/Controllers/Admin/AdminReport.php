@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Controllers;
+// !!! INI ADALAH BARIS KRUSIAL YANG HARUS DIPASTIKAN BENAR !!!
+namespace App\Controllers\Admin; 
 
 use App\Controllers\BaseController;
-use App\Models\ReportModel; // Kita akan buat Model ini
+use App\Models\ReportModel; 
 
 class AdminReport extends BaseController
 {
@@ -19,13 +20,8 @@ class AdminReport extends BaseController
         $selectedMonth = $this->request->getGet('month') ?? date('Y-m');
         
         // 2. Hitung tanggal awal dan akhir bulan yang dipilih
-        // Ini adalah inti logikanya:
         
-        // Tanggal Awal (selalu hari ke-01)
         $startDate = $selectedMonth . '-01'; 
-        
-        // Tanggal Akhir (gunakan 't' untuk 'total hari dalam bulan ini')
-        // Ini secara otomatis tahu 28, 29, 30, atau 31 hari.
         $endDate = date('Y-m-t', strtotime($startDate)); 
         
         
@@ -37,12 +33,10 @@ class AdminReport extends BaseController
             'endDate' => $endDate,
             
             // 4. Ambil data leaderboard dari Model
-            // Kirim rentang tanggal yang sudah kita hitung
             'leaderboardData' => $reportModel->getLeaderboard($startDate, $endDate)
         ];
         
         // 5. Tampilkan View (halaman)
-        // (Kita asumsikan Anda punya layout admin, jika tidak, ganti ke layout default)
         return view('admin/leaderboard_view', $data);
     }
 }
