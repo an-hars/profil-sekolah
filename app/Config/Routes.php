@@ -79,6 +79,11 @@ $routes->group('admin', [
 
 	// VITAL FIX: Rute untuk Laporan Leaderboard ICB adalah 'report'
 	$routes->get('leaderboard_view', 'AdminReport::index', ['as' => 'admin.leaderboard_view']);
+	 // --- FIX: Rute Users (Resource) untuk menangani admin/users ---
+   $routes->resource('users', [
+        'controller' => 'UserController', // Ini akan otomatis menunjuk ke App\Controllers\Admin\UserController
+        'as'         => 'users'        // Ini akan memberi nama rute seperti 'admin.users.index', 'admin.users.show', dll.
+    ]);
 
 	// --- Rute Events (Manual) ---
 	$routes->get('events', 'EventController::index', ['as' => 'admin.events.index']);

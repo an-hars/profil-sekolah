@@ -7,47 +7,63 @@ use App\Models\UserModel;
 
 class AuthController extends BaseController
 {
+    /**
+     * Menampilkan halaman login admin.
+     * Cek jika sudah login, lempar ke dashboard.
+     */
     public function login()
     {
-        if (session()->get('isAdminLoggedIn')) {
+        // PERBAIKAN: Cek kunci session yang BENAR
+        if (session()->get('isLoggedIn') && session()->get('role') === 'admin') {
             return redirect()->to(route_to('admin.dashboard'));
         }
-        return view('admin/login');
+        
+        return view('admin/login'); // Pastikan Anda punya view ini
     }
 
+    /**
+     * Memproses percobaan login admin.
+     */
     public function attemptLogin()
     {
         $session = session();
         $userModel = new UserModel();
 
-        $loginIdentifier = $this->request->getPost('login');
+        $loginIdentifier = $this->request->getPost('login'); // 'login' adalah nama input di form
         $password = $this->request->getPost('password');
 
+        // Cari user berdasarkan email ATAU username
         $user = $userModel->findUserByEmailOrUsername($loginIdentifier);
 
+        // Verifikasi user dan password
         if ($user && password_verify($password, $user['password'])) {
             
+            // Cek jika akun aktif
             if ($user['is_active'] == 0) {
                 $session->setFlashdata('error', 'Akun Anda belum aktif. Silakan hubungi administrator.');
                 return redirect()->back()->withInput();
             }
 
+            // Cek jika role-nya adalah admin
             if ($user['role'] !== 'admin') {
                 $session->setFlashdata('error', 'Akun ini bukan akun admin.');
                 return redirect()->back()->withInput();
             }
 
-            // Sukses! Buat session untuk admin
-            $adminSessionData = [
-                'admin_id'      => $user['id'],
-                'admin_username' => $user['username'],
-                'admin_email'    => $user['email'],
-                'admin_role'     => $user['role'], // Kunci session yang dibutuhkan filter
-                'isAdminLoggedIn' => TRUE
+            // --- PERBAIKAN KUNCI SESSION ---
+            // Sukses! Buat session dengan kunci yang BENAR
+            $sessionData = [
+                'user_id'    => $user['id'],
+                'username'   => $user['username'],
+                'email'      => $user['email'],
+                'role'       => $user['role'], // Kunci yang BENAR (bukan 'admin_role')
+                'isLoggedIn' => TRUE,         // Kunci yang BENAR (bukan 'isAdminLoggedIn')
             ];
-            $session->set($adminSessionData);
+            $session->set($sessionData);
 
-            return redirect()->to(route_to('admin.dashboard'));
+            // Arahkan ke dashboard admin
+            return redirect()->to(route_to('admin.dashboard'))
+                             ->with('message', 'Login berhasil. Selamat datang!');
 
         } else {
             // Gagal login
@@ -56,19 +72,30 @@ class AuthController extends BaseController
         }
     }
 
+    /**
+     * Proses Logout Admin
+     */
     public function logout()
     {
-        session()->destroy();
+        // PERBAIKAN: Hapus session spesifik
+        session()->remove(['user_id', 'username', 'email', 'role', 'isLoggedIn']);
+        
         return redirect()->to(route_to('admin.login'))
-                         ->with('success', 'Anda berhasil logout.');
+                         ->with('message', 'Anda berhasil logout.');
     }
     
+    /**
+     * Menampilkan halaman registrasi admin
+     */
     public function register()
     {
         helper(['form']);
-        return view('admin/register');
+        return view('admin/register'); // Pastikan Anda punya view ini
     }
 
+    /**
+     * Memproses percobaan registrasi admin
+     */
     public function attemptRegister()
     {
         helper(['form']);
@@ -107,21 +134,22 @@ class AuthController extends BaseController
         ];
 
         if (! $this->validate($rules)) {
-            return view('admin/register', [
-                'errors' => $this->validator->getErrors()
-            ]);
+            // PERBAIKAN: Kirim 'errors' dengan benar saat redirect
+            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
+        // --- PERBAIKAN HASHING GANDA ---
+        // Biarkan UserModel (hook beforeInsert) yang melakukan hashing
         $data = [
-            'username'      => $this->request->getPost('username'),
-            'email'         => $this->request->getPost('email'),
-            'password'      => password_hash($this->request->getPost('password'), PASSWORD_DEFAULT),
-            'role'          => 'admin', 
-            'is_active'     => 1       
+            'username'    => $this->request->getPost('username'),
+            'email'       => $this->request->getPost('email'),
+            'password'    => $this->request->getPost('password'), // Kirim password mentah
+            'role'        => 'admin', // Otomatis 'admin'
+            'is_active'   => 1        // Otomatis aktif (asumsi)
         ];
 
         if ($userModel->save($data)) {
-            $session->setFlashdata('success', 'Registrasi admin berhasil! Silakan login.');
+            $session->setFlashdata('message', 'Registrasi admin berhasil! Silakan login.');
             return redirect()->to(route_to('admin.login'));
         } else {
             $session->setFlashdata('error', 'Terjadi kesalahan saat menyimpan data.');
