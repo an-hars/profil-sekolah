@@ -227,13 +227,7 @@
                         </a>
                     </li>
                     
-                    <!-- Link Faculties -->
-                    <li class="nav-item">
-                        <a href="<?= base_url('admin/faculties') // Menggunakan base_url ?>"
-                           class="nav-link <?= (strpos(current_url(), '/admin/faculties') !== false) ? 'active' : '' ?>">
-                            <i class="bi bi-building-fill me-2"></i> Kelola Faculties
-                        </a>
-                    </li>
+                    
                     
                     <!-- Section Title: Lainnya -->
                     <li class="nav-item mt-2">
