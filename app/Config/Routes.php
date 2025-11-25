@@ -114,4 +114,7 @@ $routes->group('admin', [
 	$routes->post('projects/update/(:num)', 'ProjectController::update/$1'); // Fallback jika browser/form tidak support PUT
 	// (DELETE) Hapus data
 	$routes->delete('projects/delete/(:num)', 'ProjectController::delete/$1', ['as' => 'admin.projects.delete']);
+	// Hapus 'Admin\' karena sudah ada di dalam grup namespace
+$routes->get('web-content', 'WebContentController::index');
+$routes->post('web-content/update', 'WebContentController::update');
 });

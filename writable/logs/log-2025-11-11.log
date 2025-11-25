@@ -431,3 +431,4 @@ Stack trace:
 #11 C:\xampp\htdocs\profil-sekolah\vendor\codeigniter4\framework\system\rewrite.php(44): require_once('C:\\xampp\\htdocs...')
 #12 {main}
 ERROR - 2025-11-11 10:40:30 --> [Dashboard] Table 'sekolah.daily_inputs' doesn't exist
+DEBUG - 2025-11-11 11:01:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.

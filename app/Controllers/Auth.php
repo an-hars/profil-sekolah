@@ -91,7 +91,7 @@ class Auth extends BaseController
 
         // 5. Login Berhasil: Set Session Pengguna
         $userSessionData = [
-            'user_id'         => $user['id'],
+            'id'         => $user['id'],
             'username'   => $user['username'],
             'email'      => $user['email'],
             'role'       => $user['role'], // Tambahkan role ke session

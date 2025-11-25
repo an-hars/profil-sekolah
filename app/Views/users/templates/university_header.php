@@ -18,10 +18,10 @@
     <!-- CSS Kustom Anda (Misal: public/css/style.css) -->
     <link rel="stylesheet" href="<?= base_url('css/style.css') ?>">
 
-    <style>
+     <style>
         /* CSS Tambahan untuk Animasi & Hover */
         body {
-            font-family: 'Inter', sans-serif; /* Terapkan font */
+            font-family: 'Inter', sans-serif;
         }
 
         /* Animasi fade-in */
@@ -35,52 +35,66 @@
         }
 
         .hero-animated {
-            opacity: 0; /* Mulai dari transparan */
-            animation: fadeIn 0.8s 0.3s ease-out forwards; /* Muncul setelah navbar */
-            background-color: rgba(0, 0, 0, 0.4); /* Overlay gelap agar teks lebih jelas */
+            opacity: 0;
+            animation: fadeIn 0.8s 0.3s ease-out forwards;
+            background-color: rgba(0, 0, 0, 0.4);
             background-blend-mode: overlay;
         }
 
-        /* Hover effect untuk nav-link */
+        /* --- PERBAIKAN START --- */
+        
+        /* 1. Beri jarak antar item menu menggunakan Margin, bukan Padding */
+        .navbar-nav .nav-item {
+            margin: 0 10px; /* Jarak antar menu */
+        }
+
+        /* 2. Hilangkan padding samping pada link agar lebar elemen = lebar teks */
         .navbar-nav .nav-link {
             position: relative;
             transition: color 0.3s ease;
-            padding-bottom: 0.5rem; /* Beri ruang untuk garis bawah */
+            padding-left: 0 !important;  /* Hapus padding kiri */
+            padding-right: 0 !important; /* Hapus padding kanan */
+            padding-bottom: 5px; /* Jarak antara teks dan garis */
+            width: fit-content;
         }
 
+        /* 3. Setup Garis Bawah */
         .navbar-nav .nav-link::after {
             content: '';
             position: absolute;
             bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0; /* Mulai dari lebar 0 */
+            left: 0; /* Mulai dari pojok kiri teks */
+            width: 0; /* Awalnya 0 */
             height: 2px;
-            background-color: var(--bs-primary); /* Warna garis bawah (sesuaikan) */
-            transition: width 0.3s ease-out; /* Animasi lebar */
+            background-color: var(--bs-primary);
+            transition: width 0.3s ease-out; /* Animasi melebar */
         }
 
+        /* 4. Saat Hover/Active, lebar menjadi 100% (Sesuai teks karena padding sudah 0) */
         .navbar-nav .nav-link:hover::after,
         .navbar-nav .nav-link.active::after {
-            width: 70%; /* Lebar garis saat hover/active */
+            width: 100%; 
         }
+        
+        /* --- PERBAIKAN END --- */
 
          /* Style tambahan untuk hero */
          .hero-section {
             background-size: cover;
             background-position: center;
-            height: 60vh; /* Sesuaikan tinggi */
+            height: 60vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white; /* Warna teks */
-            text-shadow: 1px 1px 3px rgba(0,0,0,0.6); /* Bayangan teks */
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
         }
         .hero-section h1 {
-             max-width: 800px; /* Batasi lebar teks */
+             max-width: 800px;
         }
 
     </style>
+
 
 </head>
 <body>
@@ -101,9 +115,7 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
-                <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="<?= base_url('/') ?>">Home</a>
-                </li>
+               
                 <li class="nav-item">
                     <a class="nav-link" href="#">Programs</a>
                 </li>
@@ -119,13 +131,17 @@
         <a class="nav-link" href="<?= base_url('student/biodata') ?>">Biodata</a> 
     </li>
                 <li class="nav-item">
-    <a class="nav-link" href="<?= base_url('login') ?>">Logout</a>
+    <a class="nav-link" href="<?= base_url('logout') ?>">Logout</a>
 </li>
             </ul>
         </div>
     </div>
 </nav>
 
-<header class="hero-section mb-5" style="background-image: url('<?= base_url('images/santri.jfif') ?>');">
-    <h1 class="display-5 text-center px-3">Education is the best key to success in life</h1>
+<header class="hero-section mb-5 hero-animated" 
+        style="background-image: url('<?= base_url('images/' . ($content['hero_bg'] ?? 'santri.jfif')) ?>');">
+    <h1 class="display-5 text-center px-3 fw-bold"> 
+        <!-- Mengambil judul dari database dengan key 'hero_title' -->
+        <?= esc($content['hero_title'] ?? 'Education is the best key to success in life') ?>
+    </h1>
 </header>

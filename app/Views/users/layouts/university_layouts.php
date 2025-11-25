@@ -95,7 +95,7 @@
       FOOTER ANDA DIMUAT DI SINI
       (Asumsi path ini benar)
     -->
-    <?= $this->include('templates/university_footer') ?>
+    <?= $this->include('users/templates/university_footer') ?>
 
     <!-- SKRIP JAVASCRIPT -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

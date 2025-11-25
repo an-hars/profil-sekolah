@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- CSS Kustom untuk Admin (Diadaptasi dari admin.css) -->
+    <!-- CSS Kustom untuk Admin -->
     <style>
         :root {
             --primary-color: #0d6efd; /* Bootstrap primary blue */
@@ -41,7 +41,7 @@
             top: 0;
             bottom: 0;
             left: 0;
-            z-index: 1000;
+            z-index: 1055;
             /* Space for the topbar */
             padding: var(--topbar-height) 0 0;
             box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
@@ -142,7 +142,7 @@
     <div class="container-fluid">
         
         <!-- Judul/Brand - Terlihat di Mobile dan Desktop -->
-        <a class="navbar-brand px-3 fs-6 fw-bold text-dark" href="<?= base_url('admin/dashboard') // Menggunakan base_url ?>">
+        <a class="navbar-brand px-3 fs-6 fw-bold text-dark" href="<?= base_url('admin/dashboard') ?>">
             <i class="bi bi-shield-lock-fill me-2 text-primary"></i>
             ADMIN PANEL
         </a>
@@ -163,7 +163,7 @@
                     <li><a class="dropdown-item" href="#"><i class="bi bi-person-fill me-2"></i> Profil</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
-                        <a class="dropdown-item text-danger" href="<?= base_url('admin/logout') // Menggunakan base_url, pastikan rute ini ada ?>">
+                        <a class="dropdown-item text-danger" href="<?= base_url('admin/logout') ?>">
                             <i class="bi bi-box-arrow-right me-2"></i> Logout
                         </a>
                     </li>
@@ -177,7 +177,6 @@
     <div class="row">
 
         <!-- ===== 2. SIDEBAR (NAVIGASI KIRI) - Desktop & Offcanvas Mobile ===== -->
-        <!-- Menggunakan Offcanvas untuk Mobile, dan tampilan 'fixed' untuk Desktop -->
         <div id="sidebarMenu" class="offcanvas-md offcanvas-start sidebar-wrapper" tabindex="-1" aria-labelledby="sidebarMenuLabel">
             
             <!-- Header Offcanvas (Hanya di Mobile) -->
@@ -192,7 +191,7 @@
                 <ul class="nav nav-pills flex-column mb-auto">
                     <!-- Dashboard -->
                     <li class="nav-item">
-                        <a href="<?= base_url('admin/dashboard') // Menggunakan base_url ?>"
+                        <a href="<?= base_url('admin/dashboard') ?>"
                            class="nav-link <?= (strpos(current_url(), '/admin/dashboard') !== false || current_url() == base_url('admin')) ? 'active' : '' ?>">
                             <i class="bi bi-grid-fill me-2"></i> Dashboard
                         </a>
@@ -202,10 +201,18 @@
                     <li class="nav-item mt-2">
                         <span class="sidebar-section-title text-uppercase small fw-bold">Konten Website</span>
                     </li>
+
+                    <!-- MENU BARU: TAMPILAN WEB -->
+                    <li class="nav-item">
+                        <a href="<?= base_url('admin/web-content') ?>"
+                           class="nav-link <?= (strpos(current_url(), '/admin/web-content') !== false) ? 'active' : '' ?>">
+                            <i class="bi bi-laptop me-2"></i> Tampilan Web
+                        </a>
+                    </li>
                     
                     <!-- Link Events -->
                     <li class="nav-item">
-                        <a href="<?= base_url('admin/events') // Menggunakan base_url ?>"
+                        <a href="<?= base_url('admin/events') ?>"
                            class="nav-link <?= (strpos(current_url(), '/admin/events') !== false) ? 'active' : '' ?>">
                             <i class="bi bi-calendar-event-fill me-2"></i> Kelola Events
                         </a>
@@ -213,7 +220,7 @@
 
                     <!-- Link Teachers -->
                     <li class="nav-item">
-                        <a href="<?= base_url('admin/teachers') // Menggunakan base_url ?>"
+                        <a href="<?= base_url('admin/teachers') ?>"
                            class="nav-link <?= (strpos(current_url(), '/admin/teachers') !== false) ? 'active' : '' ?>">
                             <i class="bi bi-person-badge-fill me-2"></i> Kelola Teachers
                         </a>
@@ -221,12 +228,11 @@
 
                     <!-- Link Projects -->
                     <li class="nav-item">
-                        <a href="<?= base_url('admin/projects') // Menggunakan base_url ?>"
+                        <a href="<?= base_url('admin/projects') ?>"
                            class="nav-link <?= (strpos(current_url(), '/admin/projects') !== false) ? 'active' : '' ?>">
                             <i class="bi bi-lightbulb-fill me-2"></i> Kelola Projects
                         </a>
                     </li>
-                    
                     
                     
                     <!-- Section Title: Lainnya -->
@@ -236,7 +242,7 @@
 
                     <!-- Link User -->
                     <li class="nav-item">
-                        <a href="<?= base_url('admin/users') // Menggunakan base_url ?>"
+                        <a href="<?= base_url('admin/users') ?>"
                            class="nav-link <?= (strpos(current_url(), '/admin/users') !== false) ? 'active' : '' ?>">
                             <i class="bi bi-people-fill me-2"></i> Kelola User
                         </a>
@@ -244,7 +250,7 @@
 
                     <!-- Link Rangking -->
                     <li class="nav-item">
-                        <a href="<?= base_url('admin/leaderboard_view') // Menggunakan base_url, rute yang benar ?>" 
+                        <a href="<?= base_url('admin/leaderboard_view') ?>" 
                            class="nav-link <?= (strpos(current_url(), '/admin/leaderboard_view') !== false) ? 'active' : '' ?>">
                             <i class="bi bi-graph-up-arrow me-2"></i> Rangking ICB
                         </a>
@@ -256,7 +262,6 @@
                 <!-- Link Lihat Website -->
                 <ul class="nav nav-pills flex-column">
                     <li class="nav-item">
-                        <!-- Link ini juga menggunakan .nav-link sehingga mengikuti gaya hover default (teks biru, background transparan) -->
                         <a href="<?= base_url('/') ?>" class="nav-link" target="_blank">
                             <i class="bi bi-box-arrow-up-right me-2"></i> Lihat Website
                         </a>
@@ -287,7 +292,6 @@
         </div>
 
         <!-- ===== 3. KONTEN UTAMA (KANAN) ===== -->
-        <!-- Penggunaan col-md-auto untuk mobile, dan main-content custom CSS untuk desktop -->
         <main class="col-md-auto col-lg-auto px-md-4 main-content">
             
             <!-- Header Halaman (Breadcrumb/Judul) -->
@@ -311,12 +315,7 @@
 <!-- Bootstrap 5 JS (Bundle) -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- (Opsional) JS Kustom Admin -->
-<script>
-    // Di sini bisa ditambahkan JS untuk fungsionalitas kustom
-</script>
-
-<!-- Section untuk scripts khusus per halaman (seperti TinyMCE, Chart.js, dll) -->
+<!-- Section untuk scripts khusus per halaman -->
 <?= $this->renderSection('scripts') ?> 
 
 </body>

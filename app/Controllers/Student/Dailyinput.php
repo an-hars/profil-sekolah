@@ -35,7 +35,7 @@ class Dailyinput extends BaseController
      */
     private function getUserIdFromSession()
     {
-        $userId = session()->get('user_id'); 
+        $userId = session()->get('id'); 
         return $userId;
     }
 
@@ -46,7 +46,7 @@ class Dailyinput extends BaseController
         $studentName = 'Data Siswa Belum Ada'; // Default name
 
         // Coba cari data siswa
-        $student = $this->studentModel->where('user_id', $userId)->first(); 
+        $student = $this->studentModel->where('id', $userId)->first(); 
         
         if ($student) {
             $studentId = $student['id'];
@@ -104,7 +104,7 @@ class Dailyinput extends BaseController
         $userId = $this->getUserIdFromSession(); 
 
         // Cari student_id lagi saat submit (PENTING untuk keamanan)
-        $student = $this->studentModel->where('user_id', $userId)->first();
+        $student = $this->studentModel->where('id', $userId)->first();
         if (!$student) {
             return redirect()->back()->with('error', 'Data siswa tidak ditemukan. Tidak dapat menyimpan skor.');
         }

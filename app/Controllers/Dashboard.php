@@ -3,48 +3,55 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-use CodeIgniter\HTTP\ResponseInterface;
-
-// --- BARU: Impor semua Model yang datanya ingin kamu tampilkan ---
-// Sesuaikan nama Model ini jika berbeda di aplikasimu
 use App\Models\EventModel;
 use App\Models\FacultyModel;
 use App\Models\TeacherModel;
 use App\Models\ProjectModel;
-// --- (Selesai bagian baru) ---
 
 class Dashboard extends BaseController
 {
-    // Controller ini menangani rute '/dashboard'
-    // Filter 'isLoggedIn' yang terpasang di Routes.php akan memastikan 
-    // pengguna sudah login sebelum method ini dieksekusi.
     public function index()
     {
-        // --- BARU: Buat "instance" atau objek dari setiap Model ---
-        $eventModel = new EventModel();
+        // 1. INSTANCE MODELS
+        $eventModel   = new EventModel();
         $facultyModel = new FacultyModel();
         $teacherModel = new TeacherModel();
         $projectModel = new ProjectModel();
-        // --- (Selesai bagian baru) ---
+        
+        // 2. AMBIL KONTEN DINAMIS DARI DATABASE (BAGIAN INI YANG KURANG)
+        $db = \Config\Database::connect();
+        
+        // Kita siapkan array default dulu agar tidak error jika tabel kosong
+        $content = [];
+        
+        // Cek tabel dan ambil datanya
+        if ($db->tableExists('site_contents')) {
+            $queryContent = $db->table('site_contents')->get()->getResultArray();
+            
+            // Loop data dari database dan masukkan ke variabel $content
+            // Hasilnya nanti: $content['accreditation_title'] = "Isi dari DB..."
+            foreach ($queryContent as $row) {
+                $content[$row['content_key']] = $row['content_value'];
+            }
+        }
 
+        // 3. SIAPKAN DATA ($data)
         $data = [
-            'title' => 'Dashboard Pengguna',
-            // Data sesi diambil langsung dari session yang sudah di-set oleh Auth::attemptLogin
+            'title'    => 'Dashboard Pengguna',
             'username' => session()->get('username'),
-            'email' => session()->get('email'),
+            'email'    => session()->get('email'),
 
-            // --- BARU: Ambil data dari database menggunakan Model ---
-            // 'events' adalah nama variabel yang akan dikirim ke View
-            // $eventModel->findAll() adalah perintah untuk mengambil semua data
+            // Data dari Models
             'events'    => $eventModel->findAll(),
             'faculties' => $facultyModel->findAll(),
             'teachers'  => $teacherModel->findAll(),
-            'projects'  => $projectModel->findAll()
-            // --- (Selesai bagian baru) ---
+            'projects'  => $projectModel->findAll(),
+
+            // Data Konten (SEKARANG SUDAH DINAMIS)
+            // Kita kirim variabel $content yang sudah diisi dari database di atas
+            'content'   => $content 
         ];
 
-        // Memuat view users/dashboard.php
-        // Sekarang, $data sudah berisi SEMUA data (dari session DAN database)
         return view('users/dashboard', $data);
     }
 }

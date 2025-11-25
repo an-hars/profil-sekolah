@@ -19,6 +19,7 @@ class DashboardController extends BaseController
         $data = [
             'pageTitle' => 'Admin Dashboard' // Menambahkan judul
         ];
+        
 
         // 3. Ambil data dari database
         // (Pastikan nama tabel dan kolom di bawah ini sesuai dengan database Anda)
@@ -64,4 +65,4 @@ class DashboardController extends BaseController
         // Nama pengguna (username) akan kita panggil langsung di view
         return view('admin/dashboard', $data);
     }
-}
+}   

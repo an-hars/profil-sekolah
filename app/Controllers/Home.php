@@ -21,10 +21,33 @@ class Home extends BaseController
         $projectModel = new ProjectModel();
         $facultyModel = new FacultyModel();
 
+        // --- TAMBAHAN BARU: AMBIL KONTEN DINAMIS DARI DATABASE ---
+        // Kita tidak pakai Model khusus untuk ini agar lebih cepat, langsung query ke tabel
+        $db = \Config\Database::connect();
+        
+        // Cek apakah tabel site_contents ada untuk menghindari error jika belum dibuat
+        if ($db->tableExists('site_contents')) {
+            $queryContent = $db->table('site_contents')->get()->getResultArray();
+            
+            // Ubah format dari baris database menjadi array sederhana: [ 'key' => 'value' ]
+            // Contoh: $content['hero_bg'] akan berisi 'santri.jfif'
+            $content = [];
+            foreach ($queryContent as $row) {
+                $content[$row['content_key']] = $row['content_value'];
+            }
+        } else {
+            // Fallback jika tabel belum dibuat (agar website tidak crash)
+            $content = []; 
+        }
+        // ---------------------------------------------------------
+
         // 2. Siapkan array $data untuk dikirim ke view
         $data = [
             'pageTitle' => 'Homepage Universitas',
             
+            // Kirim data konten dinamis ke view
+            'content' => $content, 
+
             // 3. Ambil data dari database menggunakan Model
             //    Saya mengambil 3 event terbaru berdasarkan tanggal
             'events' => $eventModel->orderBy('event_date', 'ASC')->findAll(3),
@@ -39,9 +62,8 @@ class Home extends BaseController
             'faculties' => $facultyModel->findAll(3)
         ];
         
-        // 4. Kirim semua data di atas ke view 'homepage'
-        //    View 'homepage.php' sekarang akan memiliki akses ke variabel $events, $teachers, dll.
-        return view('homepage', $data);
+        // 4. Kirim semua data di atas ke view 'users/homepage'
+        //    Pastikan path view-nya sesuai dengan struktur folder Anda ('users/homepage' atau 'homepage')
+        return view('users/homepage', $data);
     }
 }
-

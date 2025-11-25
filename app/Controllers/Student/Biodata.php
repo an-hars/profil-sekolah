@@ -19,7 +19,12 @@ class Biodata extends BaseController
      */
     public function index()
     {
-        $userId = session()->get('user_id'); 
+        // 1. HAPUS baris dd() agar halaman muncul normal
+        // dd(session()->get()); 
+
+        // 2. Gunakan 'id' sesuai session login Anda
+        $userId = session()->get('id'); 
+        
         if (!$userId) {
             return redirect()->to('/login')->with('error', 'Sesi tidak valid.');
         }
@@ -42,7 +47,10 @@ class Biodata extends BaseController
      */
     public function save()
     {
-        $userId = session()->get('user_id');
+        // 3. PERBAIKAN PENTING DI SINI:
+        // Ganti 'user_id' menjadi 'id' agar sesuai dengan session login
+        $userId = session()->get('id');
+
         if (!$userId) {
             return redirect()->to('/login')->with('error', 'Sesi tidak valid.');
         }
@@ -61,7 +69,7 @@ class Biodata extends BaseController
 
         // 2. Data dari Form
         $dataToSave = [
-            'user_id' => $userId, // Pastikan user_id selalu terhubung
+            'user_id' => $userId, // Pastikan user_id selalu terhubung ke ID User yang login
             'full_name' => $this->request->getPost('full_name'),
             'nisn' => $this->request->getPost('nisn'),
             'class' => $this->request->getPost('class'),
@@ -86,7 +94,7 @@ class Biodata extends BaseController
             return redirect()->back()->withInput();
         }
 
-        // Redirect kembali ke halaman biodata (atau dashboard)
+        // Redirect kembali ke halaman biodata
         return redirect()->to('/student/biodata'); 
     }
 }

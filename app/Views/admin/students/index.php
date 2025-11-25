@@ -1,7 +1,5 @@
 <?php 
-// File: app/Views/admin/students/index.php 
-// Asumsi ini akan dimuat di dalam layout admin Anda
-// Jika tidak, Anda perlu menambahkan tag <!DOCTYPE html>, <head>, <body>
+
 ?>
 
 <div class="container-fluid px-4"> 

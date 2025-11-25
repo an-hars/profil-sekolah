@@ -46,13 +46,23 @@
 <div class="container my-5">
     <div class="row align-items-center">
         <div class="col-md-6 mb-4 mb-md-0">
-            <h2 class="fw-bold text-primary-dark">We are accredited since 12 years</h2>
-            <p class="text-secondary-dark lead">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-            <a href="#" class="btn btn-lg btn-primary shadow-lg">Read More</a>
+            <!-- JUDUL DINAMIS -->
+            <h2 class="fw-bold text-primary-dark">
+                <?= esc($content['accreditation_title'] ?? 'Judul Akreditasi Belum Diisi') ?>
+            </h2>
+            
+            <!-- DESKRIPSI DINAMIS -->
+            <p class="text-secondary-dark lead">
+                <?= nl2br(esc($content['accreditation_desc'] ?? 'Deskripsi belum diisi.')) ?>
+            </p>
         </div>
         <div class="col-md-6 text-center">
             
-            <img src="images/gedung.jpg" alt="Accreditation" class="img-fluid rounded-lg shadow-2xl accreditation-img">
+            <!-- GAMBAR DINAMIS -->
+            <!-- Pastikan admin mengupload nama file gambar (misal: gedung.jpg) ke database -->
+            <img src="<?= base_url('images/' . ($content['accreditation_image'] ?? 'default.jpg')) ?>" 
+                 alt="Accreditation" 
+                 class="img-fluid rounded-lg shadow-2xl accreditation-img">
         </div>
     </div>
 </div>
@@ -128,12 +138,18 @@
     </div>
 </div>
 
-<!-- VIDEO TOUR SECTION -->
-<div class="video-tour-section mb-5" style="background-image: url('https://placehold.co/1200x400/1a4a85/ffffff?text=University+Campus+Tour+Background');">
+<!-- VIDEO TOUR SECTION (Ini sudah dinamis dari kode lamamu, saya rapikan sedikit) -->
+<div class="video-tour-section mb-5" 
+     style="background-image: url('<?= base_url("images/" . ($content['video_bg'] ?? 'default_video_bg.jpg')) ?>'); background-size: cover; background-position: center;">
     <div class="container">
         <div class="video-tour-content rounded shadow-lg">
-            <h3 class="mb-4 fw-bold">Tonton Tur Video Kampus Kami!</h3>
-            <a href="#" class="play-button text-decoration-none" data-bs-toggle="modal" data-bs-target="#videoModal">
+            
+            <h3 class="mb-4 fw-bold">
+                <?= esc($content['video_title'] ?? 'Judul Video') ?>
+            </h3>
+            
+            <!-- Untuk URL Video, biasanya perlu penanganan khusus jika admin input link youtube full -->
+            <a href="<?= esc($content['video_url'] ?? '#') ?>" class="play-button text-decoration-none" data-bs-toggle="modal" data-bs-target="#videoModal">
                 ▶️
             </a>
         </div>
@@ -141,30 +157,7 @@
 </div>
 
 <!-- FACULTIES SECTION -->
-<div class="container text-center my-5">
-    <h2 class="mb-5 fw-bold text-primary-dark">Faculties</h2>
-    <div class="row justify-content-center">
-        <?php 
-        // Cek apakah $faculties ada
-        if (!empty($faculties) && is_array($faculties)):
-            foreach ($faculties as $faculty):
-        ?>
-        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
-            <!-- Tambahkan hover effect menggunakan class feature-card (sudah ada) -->
-            <div class="p-4 bg-white rounded shadow-sm feature-card">
-                <?php // Ganti 'icon_url' dan 'name' sesuai nama kolom DB Anda ?>
-                <img src="<?= esc($faculty['icon_url'], 'attr') ?>" alt="<?= esc($faculty['name'], 'attr') ?>" class="mb-3">
-                <h6 class="fw-bold"><?= esc($faculty['name']) ?></h6>
-            </div>
-        </div>
-        <?php 
-            endforeach; // Selesai looping fakultas
-        ?>
-        <?php else: ?>
-            <div class="col-12"><p class="lead">Informasi fakultas akan segera tersedia.</p></div>
-        <?php endif; // Selesai cek $faculties ?>
-    </div>
-</div>
+
 
 <!-- TEACHERS SECTION -->
 <div class="container my-5">

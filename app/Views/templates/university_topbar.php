@@ -100,10 +100,7 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
-                <li class="nav-item">
-                 
-                    <a class="nav-link active" aria-current="page" href="<?= base_url('/') ?>">Home</a>
-                </li>
+                
                 <li class="nav-item">
                     <a class="nav-link" href="#">Programs</a>
                 </li>
@@ -120,9 +117,11 @@
 </nav>
 
 <!-- Hero Section -->
-<header class="hero-section mb-5 hero-animated" style="background-image: url('<?= base_url('images/santri.jfif') ?>');">
+<header class="hero-section mb-5 hero-animated" 
+        style="background-image: url('<?= base_url('images/' . ($content['hero_bg'] ?? 'santri.jfif')) ?>');">
     <h1 class="display-5 text-center px-3 fw-bold"> 
-        Education is the best key to success in life
+        <!-- Mengambil judul dari database dengan key 'hero_title' -->
+        <?= esc($content['hero_title'] ?? 'Education is the best key to success in life') ?>
     </h1>
 </header>
 
